@@ -28,13 +28,15 @@ button.on{background:#fff;color:#1b2433;font-weight:700}
 .color{width:40px;min-width:40px;height:40px;border-radius:50%;border:3px solid #56647c}
 .color.on{border-color:#fff;transform:scale(1.15)}
 .sep{width:10px}
+.ver{font-size:13px;font-weight:400;color:#9fb0c8}
+button:disabled{opacity:.4}
 #page{min-width:72px;text-align:center}
 #bottom{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
 <div id="home">
-  <h1>商談ペン</h1>
+  <h1>商談ペン <small class="ver"></small></h1>
   <p id="status">オフライン準備中…</p>
   <button id="openBtn">＋ PDFを取り込む</button>
   <input id="file" type="file" accept="application/pdf,.pdf" hidden>
@@ -51,6 +53,10 @@ button.on{background:#fff;color:#1b2433;font-weight:700}
     <button class="color" data-color="#1668dc" style="background:#1668dc" aria-label="青"></button>
     <button class="color" data-color="#111111" style="background:#111111" aria-label="黒"></button>
     <button class="color" data-color="#f5b800" style="background:#f5b800" aria-label="黄"></button><span class="sep"></span>
+    <button class="size" data-size="0.5">細</button>
+    <button class="size" data-size="1">中</button>
+    <button class="size" data-size="2">太</button>
+    <button class="size" data-size="3.5">極太</button><span class="sep"></span>
     <button id="undo">戻す</button>
     <button id="clear">全消し</button>
     <button id="export">書き出し</button>
@@ -58,7 +64,7 @@ button.on{background:#fff;color:#1b2433;font-weight:700}
   <div id="area"><div id="stage"><canvas id="pdf"></canvas><canvas id="ink"></canvas><canvas id="laser"></canvas></div></div>
   <div class="bar" id="bottom">
     <button id="prev">◀ 前へ</button><span id="page"></span><button id="next">次へ ▶</button>
-    <button id="fit">全体表示</button>
+    <button id="fit">全体表示</button><small class="ver"></small>
   </div>
 </div>
 <script src="pdf.min.js"></script>

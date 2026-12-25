@@ -1,5 +1,5 @@
 // アプリを更新したら VERSION の数字を上げる
-const VERSION = 'shodan-pen-v1';
+const VERSION = 'shodan-pen-v1.2';
 const FILES = ['./','index.html','app.js','assets.js','pdf.min.js','pdf.worker.min.js','pdf-lib.min.js','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, {cache:'reload'})))).then(() => self.skipWaiting())));

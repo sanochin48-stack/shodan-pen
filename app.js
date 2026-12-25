@@ -1,5 +1,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
+const APP_VERSION = '1.2';   // 更新時は sw.js の VERSION も上げる
+document.querySelectorAll('.ver').forEach(e => e.textContent = 'Ver ' + APP_VERSION);
 const LASER_MS = 3000, FADE_MS = 600;
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js';
 
@@ -102,7 +104,7 @@ async function render() {
 const WIDTH = {pen:.0035, marker:.022, laser:.007};
 function stroke(ctx, s, alpha = 1) {
   const {width:w, height:h} = ctx.canvas, p = s.p;
-  ctx.strokeStyle = s.c; ctx.lineWidth = WIDTH[s.t]*w; ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.strokeStyle = s.c; ctx.lineWidth = WIDTH[s.t]*(s.w || 1)*w; ctx.lineCap = ctx.lineJoin = 'round';
   ctx.globalAlpha = s.t === 'marker' ? .35 : alpha;
   ctx.beginPath(); ctx.moveTo(p[0][0]*w, p[0][1]*h);
   for (let i = 1; i < p.length-1; i++) ctx.quadraticCurveTo(p[i][0]*w, p[i][1]*h, (p[i][0]+p[i+1][0])/2*w, (p[i][1]+p[i+1][1])/2*h);
@@ -172,7 +174,7 @@ area.addEventListener('pointerdown', e => {
   }
   drawId = e.pointerId; erased = false;
   if (tool === 'eraser') { erase(norm(q)); return; }
-  cur = {t:tool, c:color, p:[norm(q)]};
+  cur = {t:tool, c:color, w:sizes[tool], p:[norm(q)]};
   if (tool === 'laser') lasers.push(cur); else drawInk();
 });
 area.addEventListener('pointermove', e => {
@@ -231,7 +233,19 @@ addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(1); if (e.key 
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => page && fit(), 150); });
 for (const b of document.querySelectorAll('[data-tool]')) b.onclick = () => {
   tool = b.dataset.tool; document.querySelectorAll('[data-tool]').forEach(x => x.classList.toggle('on', x === b));
+  showSize();
 };
+// 太さは道具ごとに覚える
+let sizes = {pen:1, marker:1, laser:1};
+try { Object.assign(sizes, JSON.parse(localStorage.getItem('shodan-pen-sizes'))); } catch {}
+function showSize() {
+  document.querySelectorAll('.size').forEach(x => { x.disabled = tool === 'eraser'; x.classList.toggle('on', +x.dataset.size === sizes[tool]); });
+}
+for (const b of document.querySelectorAll('.size')) b.onclick = () => {
+  sizes[tool] = +b.dataset.size; showSize();
+  try { localStorage.setItem('shodan-pen-sizes', JSON.stringify(sizes)); } catch {}
+};
+showSize();
 for (const b of document.querySelectorAll('[data-color]')) b.onclick = () => {
   color = b.dataset.color; document.querySelectorAll('[data-color]').forEach(x => x.classList.toggle('on', x === b));
 };
@@ -259,7 +273,7 @@ $('#export').onclick = async () => {
         const n2 = v => v.toFixed(2);
         const path = pts.map(([x,y], i) => `${i ? 'L' : 'M'}${n2(x)} ${n2(-y)}`).join(' ');
         const c = [1,3,5].map(i => parseInt(s.c.slice(i, i+2), 16) / 255);
-        pg.drawSvgPath(path, {x:0, y:0, borderColor:rgb(...c), borderWidth:WIDTH[s.t]*vp.width,
+        pg.drawSvgPath(path, {x:0, y:0, borderColor:rgb(...c), borderWidth:WIDTH[s.t]*(s.w || 1)*vp.width,
           borderOpacity:s.t === 'marker' ? .35 : 1, borderLineCap:LineCapStyle.Round});
       }
     }
