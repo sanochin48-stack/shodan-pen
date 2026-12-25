@@ -1,6 +1,6 @@
 'use strict';
 const $ = s => document.querySelector(s);
-const APP_VERSION = '1.2';   // 更新時は sw.js の VERSION も上げる
+const APP_VERSION = '1.3';   // 更新時は sw.js の VERSION も上げる
 document.querySelectorAll('.ver').forEach(e => e.textContent = 'Ver ' + APP_VERSION);
 const LASER_MS = 3000, FADE_MS = 600;
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js';
@@ -56,7 +56,7 @@ $('#file').onchange = async e => {
 // ---- 表示 ----
 const area = $('#area'), stage = $('#stage'), cPdf = $('#pdf'), cInk = $('#ink'), cLaser = $('#laser');
 let doc, pdf, page, num = 1, ink = {}, base = {w:1,h:1}, view = {s:1,x:0,y:0}, task, wake;
-let tool = 'laser', color = '#e52222';
+let tool = 'laser';
 
 async function openDoc(d) {
   doc = d; pdf = await openPdf(d.data); num = 1;
@@ -174,7 +174,7 @@ area.addEventListener('pointerdown', e => {
   }
   drawId = e.pointerId; erased = false;
   if (tool === 'eraser') { erase(norm(q)); return; }
-  cur = {t:tool, c:color, w:sizes[tool], p:[norm(q)]};
+  cur = {t:tool, c:colors[tool], w:sizes[tool], p:[norm(q)]};
   if (tool === 'laser') lasers.push(cur); else drawInk();
 });
 area.addEventListener('pointermove', e => {
@@ -233,22 +233,24 @@ addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(1); if (e.key 
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => page && fit(), 150); });
 for (const b of document.querySelectorAll('[data-tool]')) b.onclick = () => {
   tool = b.dataset.tool; document.querySelectorAll('[data-tool]').forEach(x => x.classList.toggle('on', x === b));
-  showSize();
+  showStyle();
 };
-// 太さは道具ごとに覚える
-let sizes = {pen:1, marker:1, laser:1};
-try { Object.assign(sizes, JSON.parse(localStorage.getItem('shodan-pen-sizes'))); } catch {}
-function showSize() {
-  document.querySelectorAll('.size').forEach(x => { x.disabled = tool === 'eraser'; x.classList.toggle('on', +x.dataset.size === sizes[tool]); });
+// 色と太さは道具ごとに覚える
+function load(key, init) {
+  try { Object.assign(init, JSON.parse(localStorage.getItem(key))); } catch {}
+  return init;
 }
-for (const b of document.querySelectorAll('.size')) b.onclick = () => {
-  sizes[tool] = +b.dataset.size; showSize();
-  try { localStorage.setItem('shodan-pen-sizes', JSON.stringify(sizes)); } catch {}
-};
-showSize();
-for (const b of document.querySelectorAll('[data-color]')) b.onclick = () => {
-  color = b.dataset.color; document.querySelectorAll('[data-color]').forEach(x => x.classList.toggle('on', x === b));
-};
+function store(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} }
+const sizes = load('shodan-pen-sizes', {pen:1, marker:1, laser:1});
+const colors = load('shodan-pen-colors', {pen:'#111111', marker:'#f5b800', laser:'#e52222'});
+function showStyle() {
+  const off = tool === 'eraser';
+  document.querySelectorAll('.size').forEach(x => { x.disabled = off; x.classList.toggle('on', +x.dataset.size === sizes[tool]); });
+  document.querySelectorAll('[data-color]').forEach(x => { x.disabled = off; x.classList.toggle('on', x.dataset.color === colors[tool]); });
+}
+for (const b of document.querySelectorAll('.size')) b.onclick = () => { sizes[tool] = +b.dataset.size; store('shodan-pen-sizes', sizes); showStyle(); };
+for (const b of document.querySelectorAll('[data-color]')) b.onclick = () => { colors[tool] = b.dataset.color; store('shodan-pen-colors', colors); showStyle(); };
+showStyle();
 
 // ---- 書き込み入りPDFの書き出し ----
 let ready = null;
