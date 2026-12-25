@@ -1,6 +1,6 @@
 'use strict';
 const $ = s => document.querySelector(s);
-const APP_VERSION = '1.3';   // 更新時は sw.js の VERSION も上げる
+const APP_VERSION = '1.4';   // 更新時は sw.js の VERSION も上げる
 document.querySelectorAll('.ver').forEach(e => e.textContent = 'Ver ' + APP_VERSION);
 const LASER_MS = 3000, FADE_MS = 600;
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js';
@@ -251,42 +251,6 @@ function showStyle() {
 for (const b of document.querySelectorAll('.size')) b.onclick = () => { sizes[tool] = +b.dataset.size; store('shodan-pen-sizes', sizes); showStyle(); };
 for (const b of document.querySelectorAll('[data-color]')) b.onclick = () => { colors[tool] = b.dataset.color; store('shodan-pen-colors', colors); showStyle(); };
 showStyle();
-
-// ---- 書き込み入りPDFの書き出し ----
-let ready = null;
-$('#export').onclick = async () => {
-  const btn = $('#export');
-  if (ready) {   // 2回目のタップで共有（iPadは操作直後でないと共有画面が出ないため）
-    const file = ready; ready = null; btn.textContent = '書き出し'; btn.classList.remove('on');
-    if (navigator.canShare?.({files:[file]})) { try { await navigator.share({files:[file]}); } catch {} }
-    else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); }
-    return;
-  }
-  btn.disabled = true; btn.textContent = '作成中…';
-  try {
-    const {PDFDocument, rgb, LineCapStyle} = PDFLib;
-    const out = await PDFDocument.load(doc.data.slice(0));
-    for (const [n, list] of Object.entries(ink)) {
-      if (!list.length) continue;
-      const vp = (await pdf.getPage(+n)).getViewport({scale:1}), pg = out.getPage(n-1);
-      for (const s of list) {
-        const pts = s.p.map(([x,y]) => vp.convertToPdfPoint(x*vp.width, y*vp.height));
-        if (pts.length === 1) pts.push([pts[0][0]+.1, pts[0][1]]);
-        const n2 = v => v.toFixed(2);
-        const path = pts.map(([x,y], i) => `${i ? 'L' : 'M'}${n2(x)} ${n2(-y)}`).join(' ');
-        const c = [1,3,5].map(i => parseInt(s.c.slice(i, i+2), 16) / 255);
-        pg.drawSvgPath(path, {x:0, y:0, borderColor:rgb(...c), borderWidth:WIDTH[s.t]*(s.w || 1)*vp.width,
-          borderOpacity:s.t === 'marker' ? .35 : 1, borderLineCap:LineCapStyle.Round});
-      }
-    }
-    ready = new File([await out.save()], doc.name.replace(/\.pdf$/i, '') + ' 書き込み.pdf', {type:'application/pdf'});
-    btn.textContent = '共有・保存'; btn.classList.add('on');
-  } catch (e) { alert('書き出せませんでした（保護されたPDFの可能性があります）\n' + e.message); btn.textContent = '書き出し'; }
-  btn.disabled = false;
-};
-const resetExport = () => { ready = null; $('#export').textContent = '書き出し'; $('#export').classList.remove('on'); };
-area.addEventListener('pointerdown', resetExport);
-['#undo','#clear','#back'].forEach(s => $(s).addEventListener('click', resetExport));
 
 // ---- オフライン準備 ----
 if ('serviceWorker' in navigator) {
