@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="商談ペン">
+<title>商談ペン</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1b2433;color:#fff;font-family:system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+[hidden]{display:none!important}
+button{font:inherit;color:#fff;background:#2d3a50;border:0;border-radius:10px;min-width:48px;height:48px;padding:0 12px;cursor:pointer}
+button.on{background:#fff;color:#1b2433;font-weight:700}
+#home{height:100%;overflow:auto;padding:24px;max-width:720px;margin:auto}
+#home h1{margin:0 0 4px}
+#status{font-size:14px;color:#9fb0c8;margin:0 0 20px}
+#openBtn{width:100%;height:72px;font-size:20px;background:#2f6fde}
+.doc{display:flex;gap:8px;margin-top:10px}
+.doc .name{flex:1;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;height:56px}
+#viewer{height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.bar{display:flex;gap:6px;padding:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+#area{flex:1;position:relative;overflow:hidden;touch-action:none;background:#0e1420}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;background:#fff}
+#stage canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+.color{width:40px;min-width:40px;height:40px;border-radius:50%;border:3px solid #56647c}
+.color.on{border-color:#fff;transform:scale(1.15)}
+.sep{width:10px}
+#page{min-width:72px;text-align:center}
+#bottom{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+</style>
+</head>
+<body>
+<div id="home">
+  <h1>商談ペン</h1>
+  <p id="status">オフライン準備中…</p>
+  <button id="openBtn">＋ PDFを取り込む</button>
+  <input id="file" type="file" accept="application/pdf,.pdf" hidden>
+  <div id="list"></div>
+</div>
+<div id="viewer" hidden>
+  <div class="bar" id="top">
+    <button id="back">一覧</button><span class="sep"></span>
+    <button data-tool="laser" class="on">レーザー</button>
+    <button data-tool="pen">ペン</button>
+    <button data-tool="marker">マーカー</button>
+    <button data-tool="eraser">消しゴム</button><span class="sep"></span>
+    <button class="color on" data-color="#e52222" style="background:#e52222" aria-label="赤"></button>
+    <button class="color" data-color="#1668dc" style="background:#1668dc" aria-label="青"></button>
+    <button class="color" data-color="#111111" style="background:#111111" aria-label="黒"></button>
+    <button class="color" data-color="#f5b800" style="background:#f5b800" aria-label="黄"></button><span class="sep"></span>
+    <button id="undo">戻す</button>
+    <button id="clear">全消し</button>
+    <button id="export">書き出し</button>
+  </div>
+  <div id="area"><div id="stage"><canvas id="pdf"></canvas><canvas id="ink"></canvas><canvas id="laser"></canvas></div></div>
+  <div class="bar" id="bottom">
+    <button id="prev">◀ 前へ</button><span id="page"></span><button id="next">次へ ▶</button>
+    <button id="fit">全体表示</button>
+  </div>
+</div>
+<script src="pdf.min.js"></script>
+<script src="assets.js"></script>
+<script src="pdf-lib.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
